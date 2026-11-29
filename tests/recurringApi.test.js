@@ -233,3 +233,69 @@ describe('GET and PUT /api/recurring-schedules/:id (B5)', () => {
     expect(res.status).toBe(409)
   })
 })
+
+describe('PATCH /api/recurring-schedules/:id/status (B6)', () => {
+  let id
+  const patch = (user, action) =>
+    request(appFor(user)).patch(`/api/recurring-schedules/${id}/status`).send({ action })
+
+  beforeEach(async () => {
+    const res = await request(appFor(userA)).post('/api/recurring-schedules').send(validRent())
+    id = res.body.schedule.id
+  })
+
+  test('pause, then resume from today', async () => {
+    let res = await patch(userA, 'pause')
+    expect(res.status).toBe(200)
+    expect(res.body.schedule).toMatchObject({ status: 'paused', nextRunDate: null })
+
+    // Paused over the end of the month: Nov 30 is skipped once it has passed
+    jest.setSystemTime(new Date('2026-12-05T10:00:00Z'))
+    res = await patch(userA, 'resume')
+    expect(res.body.schedule).toMatchObject({ status: 'active', nextRunDate: '2026-12-31' })
+    jest.setSystemTime(new Date('2026-11-29T10:00:00Z'))
+  })
+
+  test('cancel is final', async () => {
+    expect((await patch(userA, 'cancel')).body.schedule.status).toBe('cancelled')
+    expect((await patch(userA, 'resume')).status).toBe(409)
+    expect((await patch(userA, 'pause')).status).toBe(409)
+  })
+
+  test('a paused schedule can be cancelled', async () => {
+    await patch(userA, 'pause')
+    expect((await patch(userA, 'cancel')).body.schedule.status).toBe('cancelled')
+  })
+
+  test('actions that do not fit the current status get 409', async () => {
+    expect((await patch(userA, 'resume')).status).toBe(409)
+    await patch(userA, 'pause')
+    expect((await patch(userA, 'pause')).status).toBe(409)
+  })
+
+  test('an unknown action gets 400', async () => {
+    const res = await patch(userA, 'delete')
+    expect(res.status).toBe(400)
+    expect(res.body.errors.action).toBeDefined()
+  })
+
+  test('another user cannot pause or cancel my schedule', async () => {
+    expect((await patch(userB, 'cancel')).status).toBe(404)
+    expect(fakes.schedules[0].status).toBe('active')
+  })
+
+  test('resuming when no dates are left marks it completed', async () => {
+    fakes.schedules[0].endDate = new Date('2026-12-15T00:00:00Z')
+    await patch(userA, 'pause')
+    jest.setSystemTime(new Date('2027-01-05T10:00:00Z'))
+    const res = await patch(userA, 'resume')
+    jest.setSystemTime(new Date('2026-11-29T10:00:00Z'))
+    expect(res.body.schedule).toMatchObject({ status: 'completed', nextRunDate: null })
+  })
+
+  test('editing the end date of a completed schedule makes it active again', async () => {
+    Object.assign(fakes.schedules[0], { status: 'completed', nextRunDate: null })
+    const res = await request(appFor(userA)).put(`/api/recurring-schedules/${id}`).send({ endDate: '2027-06-30' })
+    expect(res.body.schedule).toMatchObject({ status: 'active', nextRunDate: '2026-11-30' })
+  })
+})

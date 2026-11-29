@@ -8,5 +8,6 @@ router.get('/', recurringController.listSchedules)
 router.post('/', recurringController.createSchedule)
 router.get('/:id', recurringController.getSchedule)
 router.put('/:id', recurringController.updateSchedule)
+router.patch('/:id/status', recurringController.updateStatus)
 
 module.exports = router

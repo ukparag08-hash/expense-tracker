@@ -24,7 +24,8 @@ if (process.env.NODE_ENV !== 'production') {
 const routes = require('./routes')
 
 const usePassport = require('./config/passport')
-require('./config/mongoose')
+const db = require('./config/mongoose')
+const { startRecurringJobs } = require('./config/recurringJobs')
 require('./utils/handlebars-helper')
 
 const PORT = process.env.PORT
@@ -96,3 +97,6 @@ app.use(routes)
 app.listen(PORT, () => {
   console.log(`App is running on http://localhost:${PORT}`)
 })
+
+// Start the recurring transactions scheduler (B7)
+startRecurringJobs(db)
