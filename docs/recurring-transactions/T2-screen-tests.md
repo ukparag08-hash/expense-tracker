@@ -12,6 +12,10 @@
   - Pause can be reached with the keyboard (Tab).
   - No script errors from the new code.
 
+## Real MongoDB check
+
+`npm run test:mongo` runs `tests/integration/recurring.mongo.test.js` against the database in `MONGODB_URI` (from `.env`). It uses a separate database called `expense-tracker-test` and empties only that one, so real data is not touched. It covers the unique index, the API, the scheduler (catch-up, month-end, completed status, no duplicates on re-runs, parallel runs and crash retries) and the monthly totals.
+
 ## Still to do by hand (needs MongoDB and Redis running)
 
 - [ ] Create, edit, pause and cancel from the screens on a real phone.
