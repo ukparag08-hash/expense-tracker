@@ -16,6 +16,9 @@
   {{#if formCSS}}
   <link rel='stylesheet' href='/stylesheets/form.css' />
   {{/if}}
+  {{#if recurringJS}}
+  <link rel='stylesheet' href='/stylesheets/recurring.css' />
+  {{/if}}
   {{! Font awesome }}
   <script src='https://kit.fontawesome.com/fc38f96ac0.js' crossorigin='anonymous'></script>
 </head>
@@ -34,7 +37,7 @@
       <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
         {{#if isAuthenticated}}
         <ul class="navbar-nav d-flex align-items-center" style="list-style: none;margin: 0;">
-          <li class="nav-item {{#unless type}}active{{/unless}}">
+          <li class="nav-item {{#unless type}}{{#unless recurringPage}}active{{/unless}}{{/unless}}">
             <a class="nav-link" href="/">Overview <span class="sr-only">(current)</span></a>
           </li>
           <li class="nav-item">
@@ -42,6 +45,9 @@
           </li>
           <li class="nav-item">
             <a class="nav-link {{#if (eq type 'revenue')}}active{{/if}}" href="/records/revenue">Revenue</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{#if recurringPage}}active{{/if}}" href="/recurring">Recurring</a>
           </li>
           {{!-- Dropdown avatar --}}
           <div class="dropdown m-3 d-flex justify-content-end">
@@ -139,6 +145,9 @@
     crossorigin='anonymous'></script>
   {{! javascripts }}
   <script src='/javascripts/utility.js'></script>
+  {{#if recurringJS}}
+  <script src='/javascripts/recurring.js'></script>
+  {{/if}}
   {{! chart }}
   {{#if chart}}
   <script src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.4.1/chart.min.js'></script>

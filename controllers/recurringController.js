@@ -14,7 +14,7 @@ const {
   validateDateRange
 } = require('../utils/recurrence')
 
-const STATUS_ORDER = { active: 0, paused: 1, cancelled: 2 }
+const STATUS_ORDER = { active: 0, paused: 1, completed: 2, cancelled: 3 }
 
 const formatDay = date => {
   const day = toUtcDay(date)
@@ -200,6 +200,63 @@ const recurringController = {
       }
 
       Object.assign(schedule, values, { nextRunDate: next.toDate() })
+      // A finished schedule whose end date was moved later runs again
+      if (schedule.status === 'completed') schedule.status = 'active'
+      await schedule.save()
+
+      return res.json({ schedule: toResponse(schedule) })
+    } catch (err) {
+      return serverError(res, err)
+    }
+  },
+
+  // B6: PATCH /api/recurring-schedules/:id/status  { action }
+  // pause: active -> paused. resume: paused -> active. cancel: active or
+  // paused -> cancelled (final). Records already generated never change.
+  updateStatus: async (req, res) => {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(req.params.id)) return notFound(res)
+      const { action } = req.body || {}
+      const allowedFrom = {
+        pause: ['active'],
+        resume: ['paused'],
+        cancel: ['active', 'paused']
+      }
+      if (!allowedFrom[action]) {
+        return validationError(res, {
+          action: 'Action must be pause, resume or cancel.'
+        })
+      }
+
+      const schedule = await RecurringSchedule.findOne({
+        _id: req.params.id,
+        userId: req.user._id
+      }).exec()
+      if (!schedule) return notFound(res)
+
+      if (!allowedFrom[action].includes(schedule.status)) {
+        return res.status(409).json({
+          message: `A ${schedule.status} schedule cannot be ${
+            { pause: 'paused', resume: 'resumed', cancel: 'cancelled' }[action]
+          }.`
+        })
+      }
+
+      if (action === 'pause') {
+        schedule.status = 'paused'
+      } else if (action === 'cancel') {
+        schedule.status = 'cancelled'
+      } else {
+        // Resume from today: dates missed while paused are not created (R2)
+        const next = nextRunDate(schedule, nextSearchStart(schedule.lastGeneratedAt))
+        if (next) {
+          schedule.status = 'active'
+          schedule.nextRunDate = next.toDate()
+        } else {
+          schedule.status = 'completed'
+          schedule.nextRunDate = null
+        }
+      }
       await schedule.save()
 
       return res.json({ schedule: toResponse(schedule) })

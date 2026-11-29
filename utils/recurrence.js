@@ -6,7 +6,8 @@ const mongoose = require('mongoose')
 
 const TYPES = ['expense', 'revenue']
 const FREQUENCIES = ['daily', 'weekly', 'monthly']
-const STATUSES = ['active', 'paused', 'cancelled']
+// completed: the end date has passed and there are no dates left (B9)
+const STATUSES = ['active', 'paused', 'cancelled', 'completed']
 const DESCRIPTION_MAX_LENGTH = 50
 const AMOUNT_MAX = 1000000000
 

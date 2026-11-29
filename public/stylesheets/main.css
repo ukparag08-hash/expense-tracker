@@ -13,3 +13,10 @@ header {
 .dropdown-menu a {
   color: #1c3869;
 }
+
+/* W6: marks records created by a recurring schedule */
+.badge-recurring {
+  background: #e7f5fb;
+  color: #0c6b8a;
+  font-weight: 500;
+}

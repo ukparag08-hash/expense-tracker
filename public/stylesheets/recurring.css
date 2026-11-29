@@ -1,0 +1,68 @@
+/* Recurring transactions screens (W1-W5, NFR05) */
+.recurring-page {
+  max-width: 880px;
+}
+
+.recurring-form-container {
+  max-width: 560px;
+}
+
+.schedule {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-left-width: 6px;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Status is shown by colour, an icon and a text badge, never colour alone */
+.schedule-active { border-left-color: #28a745; }
+.schedule-paused { border-left-color: #ffc107; }
+.schedule-completed { border-left-color: #6c757d; }
+.schedule-cancelled { border-left-color: #adb5bd; opacity: 0.75; }
+.schedule-cancelled .schedule-name { text-decoration: line-through; }
+
+.schedule-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  word-break: break-word;
+}
+
+.schedule-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.schedule-meta {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.schedule-actions .btn {
+  min-width: 44px;
+  min-height: 38px;
+  margin: 0.25rem 0 0 0.25rem;
+}
+
+/* Phones: stack the details and give buttons full-width rows */
+@media (max-width: 575.98px) {
+  .schedule-actions {
+    display: flex;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .schedule-actions .btn {
+    flex: 1 1 0;
+    margin: 0 0.25rem 0 0;
+  }
+  .schedule-actions .btn:last-child {
+    margin-right: 0;
+  }
+}
+
+.btn:focus,
+.custom-control-input:focus ~ .custom-control-label::before {
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
+}
