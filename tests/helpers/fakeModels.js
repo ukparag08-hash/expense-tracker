@@ -72,6 +72,7 @@ function createFakes() {
   }
 
   const Category = {
+    find: () => new Query(() => categories.map(c => ({ ...c }))),
     findById: id => new Query(() => categories.find(c => same(c._id, id)) || null)
   }
 

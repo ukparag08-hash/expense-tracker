@@ -13,13 +13,13 @@
 | `startDate` | Date (UTC day) | Required. |
 | `endDate` | Date (UTC day) or null | Optional, inclusive. |
 | `nextRunDate` | Date (UTC day) or null | Worked out by the server. |
-| `status` | `active` \| `paused` \| `cancelled` | Default `active`. Changed only by the status API (B6). |
+| `status` | `active` \| `paused` \| `cancelled` \| `completed` | Default `active`. Changed by the status API (B6). The scheduler sets `completed` when the end date has passed (B9). |
 | `lastGeneratedAt` | Date or null | The last occurrence date that was generated (B7 to B9). |
 | `createdAt`, `updatedAt` | Date | Mongoose timestamps. |
 
 Indexes: `{ userId, status, nextRunDate }` for the list, and `{ status, nextRunDate }` for the scheduler.
 
-For Sprint 2, `Record` gains optional `recurringScheduleId` and `scheduledFor` fields with a unique index (see R3).
+`Record` has optional `recurringScheduleId` and `scheduledFor` fields with a unique partial index, so each occurrence is created once (B8, see R3).
 
 ## API
 
@@ -31,7 +31,7 @@ JSON endpoints under `/api/recurring-schedules`. You must be logged in (the same
 | `POST /api/recurring-schedules` | B2 | Create a schedule. `201 { schedule }`. |
 | `GET /api/recurring-schedules/:id` | W3 | One of my schedules, for the edit screen. |
 | `PUT /api/recurring-schedules/:id` | B5 | Edit any of `type, description, amount, categoryId, frequency, startDate, endDate`. Send only the fields that change. Send `endDate: ""` to remove the end date. |
-| `PATCH /api/recurring-schedules/:id/status` | B6 (Sprint 2) | `{ "action": "pause" \| "resume" \| "cancel" }` |
+| `PATCH /api/recurring-schedules/:id/status` | B6 | `{ "action": "pause" \| "resume" \| "cancel" }`. Pause: active only. Resume: paused only, next date worked out from today. Cancel: active or paused, final. Otherwise `409`. |
 
 ### Create request body
 
@@ -64,7 +64,7 @@ JSON endpoints under `/api/recurring-schedules`. You must be logged in (the same
 }
 ```
 
-`nextRunDate` is `null` for paused and cancelled schedules. After a create, `category` holds only `id`.
+`nextRunDate` is `null` for paused, cancelled and completed schedules. After a create, `category` holds only `id`.
 
 ### Errors
 
@@ -73,7 +73,7 @@ JSON endpoints under `/api/recurring-schedules`. You must be logged in (the same
 | 400 | Invalid input | `{ "message": "Please fix the errors below.", "errors": { "amount": "Amount must be more than 0." } }`, one message per field, ready to show next to the form field. |
 | 401 | Not logged in | `{ "message": "Please login first!" }` |
 | 404 | Not found, or the schedule belongs to someone else | `{ "message": "Schedule not found." }` (the same answer either way, so other users' ids are not revealed) |
-| 409 | Editing a cancelled schedule | `{ "message": "…" }` |
+| 409 | Editing a cancelled schedule, or a status action that does not fit (for example resuming an active one) | `{ "message": "…" }` |
 | 500 | Unexpected error | A general message. Details are only logged on the server. |
 
 ### Calling it from the screens (W1 to W3)

@@ -1,0 +1,26 @@
+{{!-- W2, W4, W5: upcoming recurring schedules --}}
+<div class="row py-5">
+  <div class="col-12 col-md-11 mx-auto recurring-page">
+    {{> message}}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+      <h1 class="h4 mb-2">Recurring transactions</h1>
+      <div class="mb-2">
+        <a class="btn btn-info btn-sm mr-1" href="/recurring/new?type=expense">Add recurring expense</a>
+        <a class="btn btn-success btn-sm" href="/recurring/new?type=revenue">Add recurring revenue</a>
+      </div>
+    </div>
+
+    {{!-- Screen readers hear the result of pause, resume and cancel here --}}
+    <div id="recurring-status" class="sr-only" role="status" aria-live="polite"></div>
+    <div id="recurring-alert" class="alert alert-danger d-none" role="alert"></div>
+
+    <p id="recurring-loading" class="text-muted">Loading your schedules…</p>
+
+    <div id="recurring-empty" class="card card-body text-center d-none">
+      <p class="mb-2">You don't have any recurring transactions yet.</p>
+      <p class="mb-0 text-muted">Add one for rent, salary or a subscription and it will be recorded for you on each due date.</p>
+    </div>
+
+    <ul id="recurring-list" class="list-unstyled mb-0" aria-label="Recurring schedules"></ul>
+  </div>
+</div>

@@ -231,6 +231,12 @@
         <div class="col-3 pl-3">
           <h5 class="record-name">{{ this.name }}</h5>
           <small>{{ this.date }}</small>
+          {{#if this.recurringScheduleId}}
+          {{!-- W6: created by a recurring schedule --}}
+          <a href="/recurring" class="badge badge-recurring ml-1" title="Created by a recurring schedule">
+            <i class="fas fa-redo-alt" aria-hidden="true"></i> Recurring
+          </a>
+          {{/if}}
         </div>
         {{!-- Amount --}}
         <div class="col-4 d-flex align-items-center justify-content-end">
