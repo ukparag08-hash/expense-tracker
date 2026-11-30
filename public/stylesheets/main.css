@@ -20,3 +20,9 @@ header {
   color: #0c6b8a;
   font-weight: 500;
 }
+
+/* Dashboard: upcoming recurring transactions */
+.upcoming-item {
+  background: #fff;
+  border-radius: 8px;
+}

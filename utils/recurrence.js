@@ -170,14 +170,22 @@ function validateScheduleInput(input = {}, { partial = false } = {}) {
   return { errors, values }
 }
 
+// How far back a start date may go. Past occurrences are created when a
+// schedule is saved, so this limits how many entries one save can add.
+const MAX_PAST_DAYS = 366
+
 // Checks the start and end dates together, once the final values are known.
-function validateDateRange(startDate, endDate) {
+function validateDateRange(startDate, endDate, now = today()) {
+  const errors = {}
   const start = toUtcDay(startDate)
   const end = toUtcDay(endDate)
-  if (start && end && end.isBefore(start)) {
-    return { endDate: 'End date must be on or after the start date.' }
+  if (start && start.isBefore(toUtcDay(now).clone().subtract(MAX_PAST_DAYS, 'days'))) {
+    errors.startDate = 'Start date can be at most one year in the past.'
   }
-  return {}
+  if (start && end && end.isBefore(start)) {
+    errors.endDate = 'End date must be on or after the start date.'
+  }
+  return errors
 }
 
 module.exports = {
@@ -186,6 +194,7 @@ module.exports = {
   STATUSES,
   EDITABLE_FIELDS,
   DESCRIPTION_MAX_LENGTH,
+  MAX_PAST_DAYS,
   toUtcDay,
   today,
   occurrenceAt,

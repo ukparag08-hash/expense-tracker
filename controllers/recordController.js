@@ -1,6 +1,7 @@
 // Require Record and Category model
 const Record = require('../models/record')
 const Category = require('../models/category')
+const RecurringSchedule = require('../models/recurringSchedule')
 
 // Require other packages
 const moment = require('moment')
@@ -162,7 +163,31 @@ const recordController = {
         noFilterResult = true
       }
 
+      // Dashboard panel: the next few active recurring schedules
+      let upcomingRecurring = []
+      if (page === 'index') {
+        upcomingRecurring = await RecurringSchedule.find({
+          userId,
+          status: 'active',
+          nextRunDate: { $ne: null }
+        })
+          .sort({ nextRunDate: 1 })
+          .limit(3)
+          .populate('categoryId', 'name icon')
+          .lean()
+          .exec()
+        upcomingRecurring = upcomingRecurring.map(schedule => ({
+          description: schedule.description,
+          type: schedule.type,
+          icon: schedule.categoryId && schedule.categoryId.icon,
+          amount: formatAmount(schedule.amount)[0],
+          nextRunDate: moment.utc(schedule.nextRunDate).format('YYYY-MM-DD'),
+          frequency: schedule.frequency
+        }))
+      }
+
       return res.render(page, {
+        upcomingRecurring,
         monthOfYearSet,
         categoryList,
         selectedDate,

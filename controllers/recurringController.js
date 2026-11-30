@@ -4,15 +4,30 @@
 const mongoose = require('mongoose')
 const RecurringSchedule = require('../models/recurringSchedule')
 const Category = require('../models/category')
+const { processDueSchedules } = require('../services/recurringScheduler')
 const {
   EDITABLE_FIELDS,
   toUtcDay,
-  today,
   nextRunDate,
   nextSearchStart,
   validateScheduleInput,
   validateDateRange
 } = require('../utils/recurrence')
+
+// Create any entries that are already due for this schedule straight away,
+// so they show in the lists and charts without waiting for the hourly run.
+// A failure here is logged by the scheduler and retried on the next run.
+async function generateDueNow(scheduleId) {
+  try {
+    await processDueSchedules(new Date(), { scheduleId })
+  } catch (err) {
+    console.warn('[recurring] immediate run failed', err && err.name)
+  }
+  return RecurringSchedule.findOne({ _id: scheduleId })
+    .populate('categoryId', 'name icon')
+    .lean()
+    .exec()
+}
 
 const STATUS_ORDER = { active: 0, paused: 1, completed: 2, cancelled: 3 }
 
@@ -128,23 +143,17 @@ const recurringController = {
       Object.assign(errors, await checkCategory(values.categoryId, values.type))
       if (Object.keys(errors).length) return validationError(res, errors)
 
-      // Start dates in the past are allowed, but nothing before today is
-      // generated (see docs/recurring-transactions/R2-rules.md).
-      const next = nextRunDate(values, today())
-      if (!next) {
-        return validationError(res, {
-          endDate: 'This schedule has no dates left. Pick a later end date.'
-        })
-      }
-
+      // The first entry is on the start date. If that is today or earlier,
+      // the entries up to today are created right away (R2, updated).
       const schedule = await RecurringSchedule.create({
         ...values,
         userId: req.user._id,
         status: 'active',
-        nextRunDate: next.toDate()
+        nextRunDate: toUtcDay(values.startDate).toDate()
       })
 
-      return res.status(201).json({ schedule: toResponse(schedule) })
+      const saved = (await generateDueNow(schedule._id)) || schedule
+      return res.status(201).json({ schedule: toResponse(saved) })
     } catch (err) {
       return serverError(res, err)
     }
@@ -189,10 +198,13 @@ const recurringController = {
         if (Object.keys(errors).length) return validationError(res, errors)
       }
 
-      // Changes apply to future occurrences only: records that were already
-      // generated are never touched, and the next run date is worked out
-      // again from today (or from the day after the last generated one).
-      const next = nextRunDate(merged, nextSearchStart(schedule.lastGeneratedAt))
+      // Records that were already generated are never touched or repeated:
+      // the next date is the first one after the last generated entry, or
+      // the first one from the start date if nothing was generated yet.
+      const from = schedule.lastGeneratedAt
+        ? toUtcDay(schedule.lastGeneratedAt).add(1, 'day')
+        : toUtcDay(merged.startDate)
+      const next = nextRunDate(merged, from)
       if (!next) {
         return validationError(res, {
           endDate: 'This schedule has no dates left. Pick a later end date.'
@@ -204,7 +216,8 @@ const recurringController = {
       if (schedule.status === 'completed') schedule.status = 'active'
       await schedule.save()
 
-      return res.json({ schedule: toResponse(schedule) })
+      const saved = (await generateDueNow(schedule._id)) || schedule
+      return res.json({ schedule: toResponse(saved) })
     } catch (err) {
       return serverError(res, err)
     }
@@ -259,7 +272,9 @@ const recurringController = {
       }
       await schedule.save()
 
-      return res.json({ schedule: toResponse(schedule) })
+      const saved =
+        action === 'resume' ? (await generateDueNow(schedule._id)) || schedule : schedule
+      return res.json({ schedule: toResponse(saved) })
     } catch (err) {
       return serverError(res, err)
     }

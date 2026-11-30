@@ -28,7 +28,7 @@ JSON endpoints under `/api/recurring-schedules`. You must be logged in (the same
 | Method and path | Ticket | What it does |
 | --- | --- | --- |
 | `GET /api/recurring-schedules` | B4 | My schedules, active first and then by next run date. Optional `?status=active\|paused\|cancelled`. |
-| `POST /api/recurring-schedules` | B2 | Create a schedule. `201 { schedule }`. |
+| `POST /api/recurring-schedules` | B2 | Create a schedule. `201 { schedule }`. Entries from the start date up to today are created straight away. |
 | `GET /api/recurring-schedules/:id` | W3 | One of my schedules, for the edit screen. |
 | `PUT /api/recurring-schedules/:id` | B5 | Edit any of `type, description, amount, categoryId, frequency, startDate, endDate`. Send only the fields that change. Send `endDate: ""` to remove the end date. |
 | `PATCH /api/recurring-schedules/:id/status` | B6 | `{ "action": "pause" \| "resume" \| "cancel" }`. Pause: active only. Resume: paused only, next date worked out from today. Cancel: active or paused, final. Otherwise `409`. |

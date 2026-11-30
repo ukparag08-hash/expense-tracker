@@ -213,6 +213,35 @@
     </div>
     {{/if}}
 
+    {{#if home}}
+    {{!-- Upcoming recurring transactions --}}
+    <section class="mx-2 mb-4 upcoming-recurring" aria-labelledby="upcoming-recurring-title">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 id="upcoming-recurring-title" class="h6 mb-0" style="font-weight: 600;">Upcoming recurring</h2>
+        <a href="/recurring" class="small">Manage recurring</a>
+      </div>
+      {{#if upcomingRecurring.length}}
+      <ul class="list-unstyled mb-0">
+        {{#each upcomingRecurring}}
+        <li class="d-flex justify-content-between align-items-center py-2 px-3 mb-1 upcoming-item">
+          <span>
+            <i class="{{ this.icon }} mr-2" aria-hidden="true"></i>{{ this.description }}
+            <small class="text-muted ml-1">{{ this.frequency }}</small>
+          </span>
+          <span class="text-right">
+            <span class="{{#if (eq this.type 'expense')}}text-danger{{else}}text-success{{/if}}" style="font-weight: 600;">
+              {{#if (eq this.type 'expense')}}-{{else}}+{{/if}}${{ this.amount }}</span>
+            <small class="d-block text-muted">Next: {{ this.nextRunDate }}</small>
+          </span>
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="small text-muted mb-0">No recurring transactions yet. <a href="/recurring/new">Add one</a> for rent, salary or subscriptions.</p>
+      {{/if}}
+    </section>
+    {{/if}}
+
     {{!-- Record count --}}
     <div class="mx-2 mb-3 d-flex justify-content-end">
       <small style="font-weight:500">Found {{totalRecords}} records</small>
