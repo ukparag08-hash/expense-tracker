@@ -282,6 +282,8 @@ describe('PATCH /api/recurring-schedules/:id/status (B6)', () => {
     let res = await patch(userA, 'pause')
     expect(res.status).toBe(200)
     expect(res.body.schedule).toMatchObject({ status: 'paused', nextRunDate: null })
+    // The category name is kept, so the list card still shows it
+    expect(res.body.schedule.category).toEqual({ id: String(rent._id), name: 'Home', icon: 'fas fa-home' })
 
     // Paused over the end of the month: Nov 30 is skipped once it has passed
     jest.setSystemTime(new Date('2026-12-05T10:00:00Z'))

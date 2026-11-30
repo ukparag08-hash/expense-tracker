@@ -272,8 +272,9 @@ const recurringController = {
       }
       await schedule.save()
 
-      const saved =
-        action === 'resume' ? (await generateDueNow(schedule._id)) || schedule : schedule
+      // Resume creates any due entries; for every action the response is
+      // read back with its category, so the list card keeps the category name.
+      const saved = (await generateDueNow(schedule._id)) || schedule
       return res.json({ schedule: toResponse(saved) })
     } catch (err) {
       return serverError(res, err)
