@@ -7,6 +7,7 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "seed": "node models/seeds/categorySeeder.js && node models/seeds/recordSeeder.js",
+    "seed:demo": "node scripts/seedDemoData.js",
     "test": "jest",
     "recurring:run": "node scripts/runRecurring.js"
   },

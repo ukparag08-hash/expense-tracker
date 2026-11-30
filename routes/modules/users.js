@@ -32,6 +32,9 @@ router.put(
   userController.putUserProfile
 )
 
+router.get('/password', authenticator, userController.getPasswordPage)
+router.put('/password', authenticator, userController.putPassword)
+
 router.put('/budget', authenticator, userController.putBudget)
 
 // Export router

@@ -717,6 +717,90 @@ legend.col-form-label {
   background: var(--rule);
 }
 
+.profile-page {
+  max-width: 880px;
+}
+
+.profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.profile-card .profile-avatar {
+  width: 88px;
+  height: 88px;
+}
+
+.profile-id {
+  flex: 1 1 200px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.profile-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+@media (min-width: 768px) {
+  .profile-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.profile-grid .panel { margin: 0; }
+
+.detail-list {
+  margin: 0.75rem 0 0;
+}
+
+.detail-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.detail-list > div:first-child { border-top: 0; }
+.detail-list dt { font-weight: 600; color: var(--slate); }
+.detail-list dd { margin: 0; text-align: right; min-width: 0; word-break: break-word; }
+
+.option-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.option-list > li { border-top: 1px solid var(--rule); }
+.option-list > li:first-child { border-top: 0; }
+
+.option-list a,
+.option-list .is-info,
+.option-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.6rem 0.25rem;
+  color: var(--ink);
+}
+
+.option-list a:hover { text-decoration: none; background: var(--paper); }
+.option-list a.text-spend { color: var(--spend); }
+.option-list .is-info { color: var(--slate); }
+.option-list strong { display: block; }
+.option-list small { display: block; color: var(--slate); }
+.option-form label { margin: 0; }
+.option-form .input-group { max-width: 220px; }
+
+@media (max-width: 575.98px) {
+  .option-form { flex-wrap: wrap; }
+  .option-form .input-group { max-width: none; }
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 575.98px) {
   .app-main {
