@@ -1,0 +1,33 @@
+{{!-- One record in a list. Used by the dashboard and the Expense and Revenue pages. --}}
+<li class="record-row">
+  <span class="category-icon {{#if (eq type 'revenue')}}is-revenue{{/if}}" aria-hidden="true">
+    <i class="{{ category.icon }}"></i>
+  </span>
+  <div class="record-main">
+    <p class="record-title">{{ name }}</p>
+    <div class="record-meta">
+      <span>{{ date }}</span>
+      {{#if category.name}}<span class="ml-2">{{ category.name }}</span>{{/if}}
+      {{#if merchant}}<span class="ml-2">{{ merchant }}</span>{{/if}}
+      {{#if recurringScheduleId}}
+      {{!-- W6: created by a recurring schedule --}}
+      <a href="/recurring" class="badge badge-recurring ml-2" title="Created by a recurring schedule">
+        <i class="fas fa-redo-alt" aria-hidden="true"></i> Recurring
+      </a>
+      {{/if}}
+    </div>
+  </div>
+  <div class="record-amount money {{#if (eq type 'expense')}}text-spend{{else}}text-earn{{/if}}">
+    {{#if (eq type 'expense')}}−{{else}}+{{/if}}${{ amount }}
+  </div>
+  <div class="record-actions">
+    <a href="/records/{{ _id }}/edit?type={{ type }}" class="icon-btn" aria-label="Edit {{ name }}">
+      <i class="fas fa-pen" aria-hidden="true"></i>
+    </a>
+    <form method="POST" action="/records/{{ _id }}?_method=DELETE" onsubmit="return checkDelete()" class="m-0">
+      <button type="submit" class="icon-btn is-danger" aria-label="Delete {{ name }}">
+        <i class="fas fa-trash-alt" aria-hidden="true"></i>
+      </button>
+    </form>
+  </div>
+</li>

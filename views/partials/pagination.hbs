@@ -1,0 +1,22 @@
+{{!-- Page links. `base` is the list URL, for example /records or /records/expense --}}
+{{#if records.length}}
+{{#if (gt pages 1)}}
+<nav class="d-flex justify-content-center mt-3" aria-label="Pages">
+  <ul class="pagination mb-0">
+    <li class="page-item {{#if (eq pageNumber prev)}}disabled{{/if}}">
+      <a class="page-link" href="{{base}}?page={{prev}}&date={{selectedDate}}&category={{selectedCategory}}" aria-label="Previous page">&laquo;</a>
+    </li>
+    {{#each totalPage}}
+    {{#if (eq this ../pageNumber)}}
+    <li class="page-item active" aria-current="page"><span class="page-link">{{this}}</span></li>
+    {{else}}
+    <li class="page-item"><a class="page-link" href="{{../base}}?page={{this}}&date={{../selectedDate}}&category={{../selectedCategory}}">{{this}}</a></li>
+    {{/if}}
+    {{/each}}
+    <li class="page-item {{#if (eq pageNumber next)}}disabled{{/if}}">
+      <a class="page-link" href="{{base}}?page={{next}}&date={{selectedDate}}&category={{selectedCategory}}" aria-label="Next page">&raquo;</a>
+    </li>
+  </ul>
+</nav>
+{{/if}}
+{{/if}}

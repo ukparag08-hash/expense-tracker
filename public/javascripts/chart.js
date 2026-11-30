@@ -1,182 +1,120 @@
-const ctx = document.getElementById('myChart')
-const chart = document.getElementById('myCategory')
-const budgetCtx = document.getElementById('myBudget')
-const categoryAmount = document
-  .getElementById('category-amount')
-  .dataset.category.split(',')
-const categoryName = document
-  .getElementById('category-name')
-  .dataset.category.split(',')
-const budgetAmount = document
-  .getElementById('budget-amount')
-  .dataset.budget.split(',')
-const month = document.getElementById('month').dataset.category.split(',')
-const amountByMonth = document
-  .getElementById('month-amount')
-  .dataset.category.split(',')
+// Dashboard charts (Chart.js 3). Colours match public/stylesheets/theme.css.
+;(function () {
+  if (typeof Chart === 'undefined') return
 
-const doughnutPieData = {
-  datasets: [
-    {
-      data: categoryAmount,
-      backgroundColor: [
-        'rgba(255, 99, 132, 0.5)',
-        'rgba(54, 162, 235, 0.5)',
-        'rgba(255, 206, 86, 0.5)',
-        'rgba(75, 192, 192, 0.5)',
-        'rgba(153, 102, 255, 0.5)',
-        'rgba(255, 159, 64, 0.5)'
-      ],
-      borderColor: [
-        'rgba(255,99,132,1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(255, 206, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-        'rgba(153, 102, 255, 1)',
-        'rgba(255, 159, 64, 1)'
-      ]
-    }
-  ],
+  const COLORS = {
+    ink: '#18212f',
+    slate: '#5e6a78',
+    rule: '#e3e5de',
+    spend: '#c8463d',
+    earn: '#1e7f5c',
+    signal: '#2f5bd3'
+  }
+  // Category colours: distinct, readable on white, and not relying on hue alone
+  // (the list next to the chart names every category with its amount).
+  const SERIES = ['#2f5bd3', '#1e7f5c', '#b07a10', '#c8463d', '#7a5aa6', '#3b8ea5', '#5e6a78']
 
-  // These labels appear in the legend and in the tooltips when hovering different arcs
-  labels: categoryName
-}
+  const readList = (id, key) => {
+    const el = document.getElementById(id)
+    return el && el.dataset[key] ? el.dataset[key].split(',') : []
+  }
 
-const budgetDoughnutPieData = {
-  datasets: [
-    {
-      data: budgetAmount,
-      backgroundColor: [
-        'rgba(255, 99, 132, 0.5)',
-        'rgba(54, 162, 235, 0.5)',
-        'rgba(255, 206, 86, 0.5)',
-        'rgba(75, 192, 192, 0.5)',
-        'rgba(153, 102, 255, 0.5)',
-        'rgba(255, 159, 64, 0.5)'
-      ],
-      borderColor: [
-        'rgba(255,99,132,1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(255, 206, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-        'rgba(153, 102, 255, 1)',
-        'rgba(255, 159, 64, 1)'
-      ]
-    }
-  ],
+  Chart.defaults.font.family = "'Manrope', system-ui, sans-serif"
+  Chart.defaults.color = COLORS.slate
 
-  // These labels appear in the legend and in the tooltips when hovering different arcs
-  labels: ['Spent', 'Remaining']
-}
+  const categoryAmount = readList('category-amount', 'category')
+  const categoryName = readList('category-name', 'category')
+  const budgetAmount = readList('budget-amount', 'budget')
+  const month = readList('month', 'category')
+  const amountByMonth = readList('month-amount', 'category')
 
-const doughnutPieOptions = {
-  responsive: true,
-  animation: {
-    animateScale: true,
-    animateRotate: true
-  },
-  plugins: {
-    legend: {
-      display: true,
-      position: 'right',
-      labels: {
-        fontColor: 'rgb(255, 99, 132)',
-        font: {
-          size: 8
+  const money = value => '$' + Number(value).toLocaleString()
+
+  // Expenses by category
+  const categoryCanvas = document.getElementById('myChart')
+  if (categoryCanvas) {
+    new Chart(categoryCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: categoryName,
+        datasets: [{
+          data: categoryAmount,
+          backgroundColor: SERIES,
+          borderColor: '#ffffff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '68%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => `${c.label}: ${money(c.raw)}` } }
         }
       }
-    }
+    })
   }
-}
 
-const budgetDoughnutPieOptions = {
-  responsive: true,
-  animation: {
-    animateScale: true,
-    animateRotate: true
-  },
-  plugins: {
-    legend: {
-      display: false
-    }
-  }
-}
-
-const myChart = new Chart(ctx, {
-  type: 'doughnut',
-  data: doughnutPieData,
-  options: doughnutPieOptions
-})
-
-// Budget
-const myBudgetChart = new Chart(budgetCtx, {
-  type: 'doughnut',
-  data: budgetDoughnutPieData,
-  options: budgetDoughnutPieOptions
-})
-
-const chartData = {
-  labels: month,
-  datasets: [
-    {
-      label: 'Expense',
-      data: amountByMonth,
-      backgroundColor: [
-        'rgba(255, 99, 132, 0.2)',
-        'rgba(54, 162, 235, 0.2)',
-        'rgba(255, 206, 86, 0.2)',
-        'rgba(75, 192, 192, 0.2)',
-        'rgba(153, 102, 255, 0.2)',
-        'rgba(255, 159, 64, 0.2)'
-      ],
-      borderColor: [
-        'rgba(255, 99, 132, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(255, 206, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-        'rgba(153, 102, 255, 1)',
-        'rgba(255, 159, 64, 1)'
-      ],
-      borderWidth: 1
-    }
-  ]
-}
-
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  scales: {
-    yAxes: [
-      {
-        ticks: {
-          beginAtZero: true
+  // Budget used this month
+  const budgetCanvas = document.getElementById('myBudget')
+  if (budgetCanvas) {
+    const spent = Number(budgetAmount[0]) || 0
+    const remaining = Math.max(0, Number(budgetAmount[1]) || 0)
+    new Chart(budgetCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: ['Spent', 'Left'],
+        datasets: [{
+          data: [spent, remaining],
+          backgroundColor: [remaining > 0 ? COLORS.ink : COLORS.spend, COLORS.rule],
+          borderColor: '#ffffff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '72%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => `${c.label}: ${money(c.raw)}` } }
         }
       }
-    ]
-  },
-  plugins: {
-    legend: {
-      display: false
-    }
-  },
-  scales: {
-    x: {
-      ticks: {
-        font: {
-          size: 8
+    })
+  }
+
+  // Spending by month (oldest on the left)
+  const monthCanvas = document.getElementById('myCategory')
+  if (monthCanvas) {
+    const pairs = month.map((label, i) => [label, Number(amountByMonth[i]) || 0]).reverse()
+    new Chart(monthCanvas, {
+      type: 'bar',
+      data: {
+        labels: pairs.map(p => p[0]),
+        datasets: [{
+          label: 'Spent',
+          data: pairs.map(p => p[1]),
+          backgroundColor: COLORS.signal,
+          borderRadius: 6,
+          maxBarThickness: 36
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => money(c.raw) } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          y: {
+            beginAtZero: true,
+            grid: { color: COLORS.rule },
+            border: { display: false },
+            ticks: { font: { size: 11 }, callback: v => money(v) }
+          }
         }
       }
-    }
-  },
-  elements: {
-    point: {
-      radius: 0
-    }
+    })
   }
-}
-
-const amountChart = new Chart(chart, {
-  type: 'bar',
-  data: chartData,
-  options: chartOptions
-})
+})()

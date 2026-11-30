@@ -1,323 +1,209 @@
-<div class="row py-5">
-  <div class="col-md-11 mx-auto">
+{{!-- Dashboard --}}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Overview</h1>
+    <p class="page-sub">
+      {{#if (eq selectedDate 'all')}}All months{{else}}{{filterDate}}{{/if}}{{#if selectedCategory}}, {{selectedCategory}}{{/if}}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+    <a class="btn btn-spend" href="/records/new?type=expense"><i class="fas fa-minus mr-1" aria-hidden="true"></i> Add expense</a>
+    <a class="btn btn-earn" href="/records/new?type=revenue"><i class="fas fa-plus mr-1" aria-hidden="true"></i> Add revenue</a>
+  </div>
+</div>
 
-    {{#if beginner}}
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-      You don't have any record in this month yet. Try to <a href="/records/new?type=expense">add expense</a> or
-      <a href="/records/new?type=revenue">add revenue</a> now or choose another month to filter!
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    {{/if}}
+{{#if beginner}}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+  Nothing recorded for this month yet. <a href="/records/new?type=expense">Add an expense</a> or pick another month.
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+</div>
+{{/if}}
 
-    {{#if noFilterResult}}
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-      No result found for the selected {{selectedDate}} {{selectedCategory}}. Try to use other month or category filter.
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    {{/if}}
+{{#if noFilterResult}}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+  No results for {{selectedDate}} {{selectedCategory}}. Try another month or category.
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+</div>
+{{/if}}
 
-    {{!-- Filter --}}
-    <div class="mt-4">
-      <form action="/records" class="input-group row" onchange="submit();">
+{{!-- Filters --}}
+<form action="/records" class="filters" onchange="submit();" aria-label="Filter records">
+  <div class="filter">
+    <label for="filter-month">Month</label>
+    <select class="custom-select" name="date" id="filter-month">
+      <option value="all">All months</option>
+      {{#each monthOfYearSet}}
+      <option value="{{ this }}" {{#if (eq ../filterDate this)}}selected{{/if}}>{{ this }}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="filter">
+    <label for="filter-category">Category</label>
+    <select class="custom-select" name="category" id="filter-category">
+      <option value="" selected>All categories</option>
+      {{#each categoryList}}
+      {{#if (eq this.type 'expense')}}
+      <option value="{{ this.name }}" {{#if (eq ../selectedCategory this.name)}}selected{{/if}}>{{ this.name }}</option>
+      {{/if}}
+      {{/each}}
+    </select>
+  </div>
+  <noscript><button class="btn btn-primary align-self-end" type="submit">Apply</button></noscript>
+</form>
 
-        {{!-- Date --}}
-        <div class="col-sm-6 mb-3">
-          <select class="custom-select ml-2" name="date">
-            <option value="all">All Months</option>
-            {{#each monthOfYearSet}}
-            <option value="{{ this }}" {{#if (eq ../filterDate this)}}selected{{/if}}>{{ this }}</option>
-            {{/each}}
-          </select>
+<div class="dash-grid">
+  {{!-- Main column --}}
+  <div>
+    <section class="panel" aria-labelledby="balance-title">
+      <div class="hero">
+        <div>
+          <h2 id="balance-title" class="hero-label h6">Balance</h2>
+          <p class="hero-balance">{{money totalAmount}}</p>
+          <dl class="hero-split">
+            <div>
+              <dt>Spent</dt>
+              <dd class="money text-spend">{{abs totalExpense}}</dd>
+            </div>
+            <div>
+              <dt>Earned</dt>
+              <dd class="money text-earn">{{abs totalRevenue}}</dd>
+            </div>
+          </dl>
         </div>
-
-        {{!-- Category --}}
-        <div class="col-sm-6">
-          <select class="custom-select ml-2" name="category">
-            <option value="" selected>All Categories</option>
-
-            {{#each categoryList}}
-            {{#if (eq this.type 'expense')}}
-            <option value="{{ this.name }}" {{#if (eq ../selectedCategory this.name)}}selected{{/if}}>{{ this.name }}
-            </option>
-            {{/if}}
-            {{/each}}
-
-          </select>
-        </div>
-
-      </form>
-    </div>
-
-    {{!-- Charts --}}
-    {{#if home}}
-    <div class="mt-4 mb-5 mx-2 row"
-      style="background: white;border-radius: 10px;box-shadow: 3px 4px 5px 0px #05119a14;">
-      <div class="col-lg-7 d-flex flex-column justify-content-around">
-
-        <div class="amount-container row justify-content-center">
-
-          <div class="expense-container col-12 col-sm-3 col-lg-4 my-2 pt-4 row justify-content-center">
-
-            <div class="pb-3 pt-4 col-auto col-sm-12 d-flex flex-column justify-content-center align-items-center">
-              <span style="background: white;box-shadow: 0px 4px 4px 1px #a8bfd25c;border-radius: 50%;" class="p-2">
-                <i class="fas fa-comment-dollar fa-lg" style="color: #ff4800ed;"></i>
-              </span>
-            </div>
-            <div class="col-auto col-sm-12 d-flex flex-column justify-content-center align-items-center">
-              <div class="d-flex align-items-center">
-                <i class="fas fa-dollar-sign fa-xs mr-1 "></i>
-                <span style="font-weight: 500;">{{ totalExpense }}</span>
-              </div>
-              <div>
-                <span style="font-size: 0.9rem;font-weight: 500; color: #e84200ed;">
-                  Expenses
-                </span>
-              </div>
-            </div>
-
-          </div>
-          <div class="balance-container col-12 col-sm-3 col-lg-4 my-2 pt-4 row justify-content-center">
-
-            <div class="pb-3 pt-4 col-auto col-sm-12 d-flex flex-column justify-content-center align-items-center">
-              <span style="background: white;box-shadow: 0px 4px 4px 1px #a8bfd25c;border-radius: 50%;" class="p-2">
-                <i class="fas fa-comment-dollar fa-lg" style="color: #3877e4;"></i>
-              </span>
-            </div>
-            <div class="col-auto col-sm-12 d-flex flex-column justify-content-center align-items-center">
-              <div class="d-flex align-items-center">
-                <i class="fas fa-dollar-sign fa-xs mr-1"></i>
-                <span style="font-weight: 500;">{{ totalAmount }}</span>
-              </div>
-              <div>
-                <span style="font-size: 0.9rem;font-weight: 500; color: #3877e4">
-                  Balance
-                </span>
-              </div>
-            </div>
-
-          </div>
-          <div class="revenue-container col-12 col-sm-3 col-lg-4 my-2 pt-4 row justify-content-center">
-
-            <div class="pb-3 pt-4 col-auto col-sm-12 d-flex flex-column justify-content-center align-items-center">
-              <span style="background: white;box-shadow: 0px 4px 4px 1px #a8bfd25c;border-radius: 50%;" class="p-2">
-                <i class="fas fa-comment-dollar fa-lg" style="color: #03bf7a"></i>
-              </span>
-            </div>
-            <div class="col-auto col-sm-12 d-flex flex-column justify-content-center align-items-center">
-              <div class="d-flex align-items-center">
-                <i class="fas fa-dollar-sign fa-xs mr-1"></i>
-                <span style="font-weight: 500;">{{ totalRevenue }}</span>
-              </div>
-              <div>
-                <span style="font-size: 0.9rem;font-weight: 500; color: #03bf7a">
-                  Revenues
-                </span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-        <div class="chart-category m-3">
-          <div class="chart" style="max-width: 550px;margin: 0 auto; max-height: 100px;">
-            <canvas id="myCategory" width="300" height="300"></canvas>
-          </div>
-        </div>
-
-      </div>
-      <div class="col-lg-5">
-
-
-        <div class="chart-container p-2" style="max-width: 350px; margin: 0 auto; position:relative;">
-
-          <div class="pt-4">
-            <div class="chart-name" style="position: absolute; top: 30px;">
-              <h5 style="font-weight: 500;">{{#if (eq selectedDate 'all')}}Category{{else}}{{#if
-                selectedCategory}}Category{{else}}Budget{{/if}}{{/if}}</h2>
-
-            </div>
-            {{#if (eq selectedDate 'all')}}
-            <div class="pt-5">
-              <canvas id="myChart" width="300" height="300"></canvas>
-            </div>
-            {{else}}
-            {{#if selectedCategory}}
-            <div class="pt-5">
-              <canvas id="myChart" width="300" height="300"></canvas>
-            </div>
-            {{else}}
-            <div class="p-4 pt-5">
-              <canvas id="myBudget" width="200" height="200"></canvas>
-            </div>
-            <div class="budget-data-container d-flex justify-content-between">
-              {{!-- Monthly Limit --}}
-              <div class="budget-container pe-2 pb-3 d-flex flex-column align-items-center">
-                <h6 style="font-size: 1rem; font-weight: 600">Monthly Limit</h6>
-                <div class="d-flex justify-content-center">
-                  <div>
-                    <span>${{formattedBudget}}</span>
-                  </div>
-                  <!-- Button trigger modal -->
-                  <div class="d-flex align-items-center">
-                    <button type="button" style="background: transparent;border: none;" data-toggle="modal"
-                      data-target="#exampleModal">
-                      <i class="fas fa-edit icon-edit" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Modal -->
-                <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel"
-                  aria-hidden="true">
-                  <div class="modal-dialog">
-                    <div class="modal-content">
-                      <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLabel">Edit budget</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                          <span aria-hidden="true">&times;</span>
-                        </button>
-                      </div>
-                      <div class="modal-body">
-                        <form action="/users/budget?_method=PUT" method="POST">
-                          <div class="form-group">
-                            <input type="number" class="form-control" name="budget" value="{{budget}}" min="1"
-                              id="exampleInputBudget1">
-                          </div>
-                          <div class="modal-footer">
-                            <button type="submit" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Save changes</button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-              {{!-- Remaining --}}
-              <div class="remaining-container px-2 pb-3 d-flex flex-column align-items-center">
-                <h6 style="font-size: 1rem; font-weight: 600">Remaining</h6>
-                <span>${{remaining}}</span>
-
-              </div>
-
-            </div>
-            {{/if}}
-            {{/if}}
+        <div>
+          <h2 class="hero-label h6">Spending by month</h2>
+          <div class="chart-box">
+            <canvas id="myCategory" role="img" aria-label="Bar chart of spending by month"></canvas>
           </div>
         </div>
       </div>
-    </div>
-    {{/if}}
+    </section>
 
-    {{#if home}}
     {{!-- Upcoming recurring transactions --}}
-    <section class="mx-2 mb-4 upcoming-recurring" aria-labelledby="upcoming-recurring-title">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 id="upcoming-recurring-title" class="h6 mb-0" style="font-weight: 600;">Upcoming recurring</h2>
-        <a href="/recurring" class="small">Manage recurring</a>
+    <section class="panel upcoming-recurring" aria-labelledby="upcoming-recurring-title">
+      <div class="panel-head">
+        <h2 id="upcoming-recurring-title" class="panel-title">Upcoming recurring</h2>
+        <a href="/recurring" class="small font-weight-bold">Manage</a>
       </div>
       {{#if upcomingRecurring.length}}
-      <ul class="list-unstyled mb-0">
+      <ul class="records">
         {{#each upcomingRecurring}}
-        <li class="d-flex justify-content-between align-items-center py-2 px-3 mb-1 upcoming-item">
-          <span>
-            <i class="{{ this.icon }} mr-2" aria-hidden="true"></i>{{ this.description }}
-            <small class="text-muted ml-1">{{ this.frequency }}</small>
-          </span>
-          <span class="text-right">
-            <span class="{{#if (eq this.type 'expense')}}text-danger{{else}}text-success{{/if}}" style="font-weight: 600;">
-              {{#if (eq this.type 'expense')}}-{{else}}+{{/if}}${{ this.amount }}</span>
-            <small class="d-block text-muted">Next: {{ this.nextRunDate }}</small>
-          </span>
+        <li class="record-row">
+          <span class="category-icon {{#if (eq this.type 'revenue')}}is-revenue{{/if}}" aria-hidden="true"><i class="{{ this.icon }}"></i></span>
+          <div class="record-main">
+            <p class="record-title">{{ this.description }}</p>
+            <div class="record-meta"><span class="text-capitalize">{{ this.frequency }}</span><span class="ml-2">Next {{ this.nextRunDate }}</span></div>
+          </div>
+          <div class="record-amount money {{#if (eq this.type 'expense')}}text-spend{{else}}text-earn{{/if}}">
+            {{#if (eq this.type 'expense')}}−{{else}}+{{/if}}${{ this.amount }}
+          </div>
         </li>
         {{/each}}
       </ul>
       {{else}}
-      <p class="small text-muted mb-0">No recurring transactions yet. <a href="/recurring/new">Add one</a> for rent, salary or subscriptions.</p>
+      <p class="text-muted mb-0">No recurring transactions yet. <a href="/recurring/new">Add one</a> for rent, salary or subscriptions.</p>
       {{/if}}
     </section>
-    {{/if}}
 
-    {{!-- Record count --}}
-    <div class="mx-2 mb-3 d-flex justify-content-end">
-      <small style="font-weight:500">Found {{totalRecords}} records</small>
-    </div>
+    {{!-- Records --}}
+    <section class="panel" aria-labelledby="records-title">
+      <div class="panel-head">
+        <h2 id="records-title" class="panel-title">Transactions</h2>
+        <span class="records-count">{{totalRecords}} found</span>
+      </div>
+      {{#if records.length}}
+      <ul class="records">
+        {{#each records}}
+        {{> record-row}}
+        {{/each}}
+      </ul>
+      {{> pagination}}
+      {{else}}
+      <div class="empty-state">
+        <strong>No transactions here</strong>
+        Add an expense or revenue, or choose another month.
+      </div>
+      {{/if}}
+    </section>
+  </div>
 
-    {{!-- Render list --}}
-    <div class="mx-2">
-      {{#each records}}
-      <div class="row flex-md-nowrap py-2 record" style="margin: 0;">
-        {{!-- Icon --}}
-        <div class="col-2 d-flex justify-content-center align-items-center">
-          <i class="{{ this.category.icon }} fa-2x record-icon" {{#if (eq this.type 'revenue' )}}style="color: #03bf7a;"
-            {{/if}}></i>
+  {{!-- Side column --}}
+  <aside>
+    {{#unless (eq selectedDate 'all')}}
+    {{#unless selectedCategory}}
+    <section class="panel" aria-labelledby="budget-title">
+      <div class="panel-head">
+        <h2 id="budget-title" class="panel-title">Monthly budget</h2>
+        <button type="button" class="icon-btn" data-toggle="modal" data-target="#budgetModal" aria-label="Edit monthly budget">
+          <i class="fas fa-pen" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="budget-meter {{#if overBudget}}is-over{{/if}}" role="meter" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="{{budgetPercent}}" aria-label="Budget used">
+        <span style="width: {{budgetPercent}}%;"></span>
+      </div>
+      <div class="budget-figures">
+        <div>
+          <div class="text-muted small">Used</div>
+          <div class="money">{{budgetPercent}}%</div>
         </div>
-        {{!-- Name & date --}}
-        <div class="col-3 pl-3">
-          <h5 class="record-name">{{ this.name }}</h5>
-          <small>{{ this.date }}</small>
-          {{#if this.recurringScheduleId}}
-          {{!-- W6: created by a recurring schedule --}}
-          <a href="/recurring" class="badge badge-recurring ml-1" title="Created by a recurring schedule">
-            <i class="fas fa-redo-alt" aria-hidden="true"></i> Recurring
-          </a>
-          {{/if}}
+        <div class="text-center">
+          <div class="text-muted small">Limit</div>
+          <div class="money">${{formattedBudget}}</div>
         </div>
-        {{!-- Amount --}}
-        <div class="col-4 d-flex align-items-center justify-content-end">
-          <div class="d-flex flex-column align-items-end">
-            <h5 class="record-amount">${{#if (eq this.type 'expense')}}-{{/if}}{{ this.amount }}</h5>
-            <small class="text-muted">{{this.merchant}}</small>
-          </div>
-
+        <div class="text-right">
+          <div class="text-muted small">{{#if overBudget}}Over by{{else}}Left{{/if}}</div>
+          <div class="money {{#if overBudget}}text-spend{{else}}text-earn{{/if}}">{{abs remaining}}</div>
         </div>
+      </div>
+      <div class="chart-box-square mt-3" style="max-width: 180px;">
+        <canvas id="myBudget" role="img" aria-label="Budget spent compared with remaining"></canvas>
+      </div>
+    </section>
 
-        {{!-- Buttons --}}
-        <div class="col-3 d-flex justify-content-center align-items-center">
-          <a href="/records/{{ this._id }}/edit?type={{this.type}}" class="mr-2"><i
-              class="fas fa-edit icon-edit"></i></a>
-          <form method="POST" action="/records/{{ this._id }}?_method=DELETE" class="record-delete"
-            onsubmit="return checkDelete()" style="margin: 0;">
-            <button type="submit" class="record-deleteBtn"><i class="fas fa-trash-alt icon-delete"></i></button>
+    {{!-- Budget modal --}}
+    <div class="modal fade" id="budgetModal" tabindex="-1" aria-labelledby="budgetModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content panel p-0">
+          <form action="/users/budget?_method=PUT" method="POST">
+            <div class="modal-header border-0">
+              <h2 class="modal-title h5" id="budgetModalLabel">Monthly budget</h2>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+              <label for="budgetInput">Limit per month</label>
+              <div class="input-group">
+                <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+                <input type="number" class="form-control" name="budget" value="{{budget}}" min="1" id="budgetInput" required>
+              </div>
+            </div>
+            <div class="modal-footer border-0">
+              <button type="button" class="btn btn-quiet" data-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
           </form>
         </div>
       </div>
-      {{/each}}
     </div>
+    {{/unless}}
+    {{/unless}}
 
-    {{#if records.length}}
-    {{!-- Pagination --}}
-    <div id="pagination" class="d-flex justify-content-center mt-4">
-      <nav aria-label="Page navigation example">
-        <ul class="pagination">
-          <li class="page-item {{#if (eq pageNumber prev)}}disabled{{/if}}">
-            <a class="page-link" href="/records?page={{prev}}&date={{selectedDate}}&category={{selectedCategory}}"
-              aria-label="Previous">
-              <span aria-hidden="true">&laquo;</span>
-            </a>
-          </li>
-          {{#each totalPage}}
-          {{#if (eq this ../pageNumber)}}
-          <li class="page-item active"><a class="page-link" href="#">{{this}}</a></li>
-          {{else}}
-          <li class="page-item"><a class="page-link"
-              href="/records?page={{this}}&date={{../selectedDate}}&category={{../selectedCategory}}">{{this}}</a></li>
-          {{/if}}
-          {{/each}}
-          <li class="page-item {{#if (eq pageNumber next)}}disabled{{/if}}">
-            <a class="page-link" href="/records?page={{next}}&date={{selectedDate}}&category={{selectedCategory}}"
-              aria-label="Next">
-              <span aria-hidden="true">&raquo;</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-    {{/if}}
-
-  </div>
+    <section class="panel" aria-labelledby="categories-title">
+      <h2 id="categories-title" class="panel-title">Expenses by category</h2>
+      <div class="chart-box-square mb-3">
+        <canvas id="myChart" role="img" aria-label="Doughnut chart of expenses by category"></canvas>
+      </div>
+      <ul class="category-list">
+        {{#each categoryList}}
+        {{#if (eq this.type 'expense')}}
+        <li>
+          <span class="category-icon" aria-hidden="true"><i class="{{ this.icon }}"></i></span>
+          <span class="category-name">{{ this.name }}</span>
+          <span class="money">{{abs this.amount}}</span>
+        </li>
+        {{/if}}
+        {{/each}}
+      </ul>
+    </section>
+  </aside>
 </div>
