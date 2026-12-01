@@ -46,6 +46,10 @@ const recordController = {
       }
 
       const amountByMonth = await getAmountByMonth(filter)
+      // The dashboard bar chart shows spending only, not spending plus revenue
+      const spendByMonth = type
+        ? amountByMonth
+        : await getAmountByMonth({ ...filter }, 'expense')
       let currentDate = moment.utc(new Date()).format('YYYY-M')
       let filterDate
 
@@ -141,6 +145,9 @@ const recordController = {
       let spent = -totalExpense
       let remaining = budget + totalExpense
       let budgetAmount = [spent, remaining]
+      // Budget meter on the dashboard
+      const budgetPercent = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0
+      const overBudget = remaining < 0
 
       // Format total amount
       ;[totalAmount, totalExpense, totalRevenue, formattedBudget, remaining] =
@@ -151,7 +158,7 @@ const recordController = {
         (_, index) => index + 1
       )
       const prev = pageNumber - 1 < 1 ? 1 : pageNumber - 1
-      const next = pageNumber + 1 > pages ? pages : page + 1
+      const next = pageNumber + 1 > pages ? pages : pageNumber + 1
 
       // Show warning messages to improver customer experience
       let beginner
@@ -188,6 +195,9 @@ const recordController = {
 
       return res.render(page, {
         upcomingRecurring,
+        budgetPercent,
+        overBudget,
+        base: type ? `/records/${type}` : '/records',
         monthOfYearSet,
         categoryList,
         selectedDate,
@@ -200,7 +210,7 @@ const recordController = {
         categoryAmount: Object.values(categoryObject),
         budgetAmount,
         groupByMonth,
-        amountByMonth: Object.values(amountByMonth),
+        amountByMonth: Object.keys(amountByMonth).map(month => spendByMonth[month] || 0),
         chart: page === 'index' ? true : false,
         home: page === 'index' ? true : false,
         totalExpense,
