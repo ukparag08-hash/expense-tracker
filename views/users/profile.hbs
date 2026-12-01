@@ -1,13 +1,81 @@
-<div class="form-card">
+{{!-- Profile: who you are, how you sign in, this month at a glance, and account options --}}
+<div class="profile-page mx-auto">
   <div class="page-head">
-    <h1 class="page-title">Profile</h1>
-  </div>
-  <section class="panel d-flex flex-wrap align-items-center" style="gap: 1.25rem;">
-    <img src="{{user.avatar}}" class="profile-avatar" alt="Your profile picture">
-    <div class="flex-grow-1">
-      <h2 class="h4 mb-1">{{user.name}}</h2>
-      <p class="text-muted mb-3">{{user.email}}</p>
-      <a href="/users/edit" class="btn btn-primary btn-sm">Edit profile</a>
+    <div>
+      <h1 class="page-title">Profile</h1>
+      <p class="page-sub">Your account details and settings.</p>
     </div>
+  </div>
+  {{> message}}
+
+  <section class="panel profile-card" aria-labelledby="profile-name">
+    <img src="{{profile.avatar}}" class="profile-avatar" alt="Your profile picture">
+    <div class="profile-id">
+      <h2 id="profile-name" class="h4 mb-1">{{profile.name}}</h2>
+      <p class="text-muted mb-0">{{#if profile.email}}{{profile.email}}{{else}}No email address{{/if}}</p>
+    </div>
+    <a href="/users/edit" class="btn btn-primary btn-sm">Edit profile</a>
+  </section>
+
+  <div class="profile-grid">
+    <section class="panel" aria-labelledby="details-title">
+      <h2 id="details-title" class="panel-title">Account details</h2>
+      <dl class="detail-list">
+        <div><dt>Name</dt><dd>{{profile.name}}</dd></div>
+        <div><dt>Email</dt><dd>{{#if profile.email}}{{profile.email}}{{else}}Not set{{/if}}</dd></div>
+        <div><dt>Signs in with</dt><dd>{{profile.signInMethod}}</dd></div>
+        {{#if profile.memberSince}}<div><dt>Member since</dt><dd>{{profile.memberSince}}</dd></div>{{/if}}
+        <div><dt>Monthly budget</dt><dd class="money">${{profile.budget}}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="activity-title">
+      <h2 id="activity-title" class="panel-title">{{profile.month}}</h2>
+      <div class="budget-meter {{#if profile.overBudget}}is-over{{/if}}" role="meter" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="{{profile.budgetPercent}}" aria-label="Budget used this month">
+        <span style="width: {{profile.budgetPercent}}%;"></span>
+      </div>
+      <p class="small text-muted mt-2 mb-3">{{profile.budgetPercent}}% of your budget used</p>
+      <dl class="detail-list">
+        <div><dt>Spent</dt><dd class="money text-spend">${{profile.monthSpent}}</dd></div>
+        <div><dt>Earned</dt><dd class="money text-earn">${{profile.monthEarned}}</dd></div>
+        <div><dt>Transactions</dt><dd>{{profile.recordCount}}{{#if profile.firstRecordDate}} <span class="text-muted">since {{profile.firstRecordDate}}</span>{{/if}}</dd></div>
+        <div><dt>Active recurring</dt><dd>{{profile.activeRecurring}}</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="options-title">
+    <h2 id="options-title" class="panel-title">Options</h2>
+    <ul class="option-list">
+      <li>
+        <a href="/users/edit"><span><strong>Edit name and picture</strong><small>Change how you appear in the app</small></span><span aria-hidden="true">›</span></a>
+      </li>
+      {{#if profile.canChangePassword}}
+      <li>
+        <a href="/users/password"><span><strong>Change password</strong><small>For signing in with your email</small></span><span aria-hidden="true">›</span></a>
+      </li>
+      {{else}}
+      <li class="is-info">
+        <span><strong>Password</strong><small>You sign in with {{profile.signInMethod}}, so your password is managed there</small></span>
+      </li>
+      {{/if}}
+      <li>
+        <form action="/users/budget?_method=PUT" method="POST" class="option-form">
+          <label for="profile-budget"><strong>Monthly budget</strong><small>Used for the budget meter</small></label>
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+            <input type="number" id="profile-budget" name="budget" class="form-control" min="1" max="9999999" value="{{profile.budgetValue}}" required>
+            <div class="input-group-append"><button type="submit" class="btn btn-primary">Save</button></div>
+          </div>
+        </form>
+      </li>
+      <li>
+        <a href="/recurring"><span><strong>Recurring payments</strong><small>{{profile.activeRecurring}} active</small></span><span aria-hidden="true">›</span></a>
+      </li>
+      <li>
+        <a href="/users/logout" class="text-spend"><span><strong>Log out</strong></span><span aria-hidden="true">›</span></a>
+      </li>
+    </ul>
   </section>
 </div>

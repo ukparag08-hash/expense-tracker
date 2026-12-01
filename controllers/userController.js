@@ -3,6 +3,8 @@ const passport = require('passport')
 
 const User = require('../models/user')
 const Record = require('../models/record')
+const RecurringSchedule = require('../models/recurringSchedule')
+const { signInMethod, buildProfile, validatePasswordChange } = require('../utils/profile')
 
 const imgur = require('imgur-node-api')
 const IMGUR_CLIENT_ID = process.env.IMGUR_CLIENT_ID
@@ -120,8 +122,63 @@ const userController = {
     })
     res.redirect('/users/login')
   },
-  getUserProfile: (req, res) => {
-    res.render('users/profile')
+  getUserProfile: async (req, res) => {
+    try {
+      const userId = req.user._id
+      const now = new Date()
+      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+      const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+
+      const [recordCount, monthTotals, activeRecurring, firstRecord] = await Promise.all([
+        Record.countDocuments({ userId }),
+        Record.aggregate([
+          { $match: { userId, date: { $gte: monthStart, $lt: nextMonth } } },
+          { $group: { _id: '$type', total: { $sum: '$amount' } } }
+        ]),
+        RecurringSchedule.countDocuments({ userId, status: 'active' }),
+        Record.findOne({ userId }).sort({ date: 1 }).select('date').lean()
+      ])
+      const total = type => (monthTotals.find(t => t._id === type) || {}).total || 0
+
+      return res.render('users/profile', {
+        profile: buildProfile(req.user, {
+          recordCount,
+          monthSpent: total('expense'),
+          monthEarned: total('revenue'),
+          activeRecurring,
+          firstRecordDate: firstRecord && firstRecord.date
+        }, now)
+      })
+    } catch (err) {
+      console.warn(err)
+      return res.render('users/profile', { profile: buildProfile(req.user), error_msg: 'Some details could not be loaded.' })
+    }
+  },
+  getPasswordPage: (req, res) => {
+    if (!signInMethod(req.user).canChangePassword) {
+      req.flash('warning_msg', 'You sign in with Google or Facebook, so there is no password to change here.')
+      return res.redirect('/users/profile')
+    }
+    return res.render('users/password')
+  },
+  putPassword: async (req, res) => {
+    try {
+      if (!signInMethod(req.user).canChangePassword) return res.redirect('/users/profile')
+      const { currentPassword = '', newPassword = '', confirmPassword = '' } = req.body
+      const user = await User.findOne({ _id: req.user._id }).exec()
+      const currentMatches = Boolean(user) && (await bcrypt.compare(currentPassword, user.password))
+      const errors = validatePasswordChange({ currentMatches, newPassword, confirmPassword })
+      if (errors.length) {
+        return res.status(422).render('users/password', { errors: errors.map(message => ({ message })) })
+      }
+      user.password = await bcrypt.hash(newPassword, await bcrypt.genSalt(10))
+      await user.save()
+      req.flash('success_msg', 'Your password has been changed.')
+      return res.redirect('/users/profile')
+    } catch (err) {
+      console.warn(err)
+      return res.status(500).render('users/password', { errors: [{ message: 'Something went wrong. Please try again.' }] })
+    }
   },
   editUserProfile: (req, res) => {
     res.render('users/edit')
