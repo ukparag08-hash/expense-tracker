@@ -83,14 +83,18 @@ async function processSchedule(schedule, today, summary) {
   }
 }
 
-async function processDueSchedules(now = new Date()) {
+// Pass { scheduleId } to process only one schedule, for example right after
+// it is created, so its due entries appear without waiting for the next run.
+async function processDueSchedules(now = new Date(), { scheduleId } = {}) {
   const today = toUtcDay(now)
   const summary = { schedules: 0, created: 0, skipped: 0, failed: 0 }
 
-  const due = await RecurringSchedule.find({
+  const filter = {
     status: 'active',
     nextRunDate: { $ne: null, $lte: today.toDate() }
-  })
+  }
+  if (scheduleId) filter._id = scheduleId
+  const due = await RecurringSchedule.find(filter)
     .lean()
     .exec()
 

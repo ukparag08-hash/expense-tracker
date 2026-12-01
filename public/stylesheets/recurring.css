@@ -1,68 +1,77 @@
-/* Recurring transactions screens (W1-W5, NFR05) */
+/* Recurring transactions screens (W1-W5, NFR05). Uses the tokens in theme.css. */
 .recurring-page {
   max-width: 880px;
 }
 
-.recurring-form-container {
-  max-width: 560px;
-}
-
 .schedule {
-  background: #fff;
-  border: 1px solid #dee2e6;
-  border-left-width: 6px;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
+  background: var(--card, #fff);
+  border: 1px solid var(--rule, #e3e5de);
+  border-left-width: 5px;
+  border-radius: var(--radius, 14px);
+  box-shadow: var(--shadow, none);
+  padding: 1rem 1.1rem;
   margin-bottom: 0.75rem;
 }
 
-/* Status is shown by colour, an icon and a text badge, never colour alone */
-.schedule-active { border-left-color: #28a745; }
-.schedule-paused { border-left-color: #ffc107; }
-.schedule-completed { border-left-color: #6c757d; }
-.schedule-cancelled { border-left-color: #adb5bd; opacity: 0.75; }
+/* Status is shown by colour, a text badge and the line under the name, never colour alone */
+.schedule-active { border-left-color: var(--earn, #1e7f5c); }
+.schedule-paused { border-left-color: var(--amber, #b07a10); }
+.schedule-completed { border-left-color: var(--slate, #5e6a78); }
+.schedule-cancelled { border-left-color: var(--rule, #e3e5de); opacity: 0.75; }
 .schedule-cancelled .schedule-name { text-decoration: line-through; }
 
 .schedule-name {
   font-size: 1.05rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
   word-break: break-word;
 }
 
 .schedule-amount {
+  font-family: var(--font-money, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.1rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
+.schedule-amount.text-danger { color: var(--spend, #c8463d) !important; }
+.schedule-amount.text-success { color: var(--earn, #1e7f5c) !important; }
+
 .schedule-meta {
   font-size: 0.875rem;
-  color: #6c757d;
+  color: var(--slate, #6c757d);
+  margin-top: 0.15rem;
+}
+
+.schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  width: 100%;
+  justify-content: flex-end;
 }
 
 .schedule-actions .btn {
   min-width: 44px;
   min-height: 38px;
-  margin: 0.25rem 0 0 0.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  background: transparent;
+  border: 1px solid var(--rule, #dee2e6);
+  color: var(--ink, #18212f);
 }
 
-/* Phones: stack the details and give buttons full-width rows */
+.schedule-actions .btn:hover { background: var(--paper, #f4f5f1); }
+.schedule-actions .btn-outline-warning { color: var(--amber, #b07a10); }
+.schedule-actions .btn-outline-success { color: var(--earn, #1e7f5c); }
+.schedule-actions .btn-outline-danger { color: var(--spend, #c8463d); }
+.schedule-actions .btn-outline-danger:hover { background: var(--spend-soft, #fbeceb); }
+
+/* Phones: buttons share a full-width row */
 @media (max-width: 575.98px) {
-  .schedule-actions {
-    display: flex;
-    width: 100%;
-    margin-top: 0.5rem;
-  }
   .schedule-actions .btn {
     flex: 1 1 0;
-    margin: 0 0.25rem 0 0;
   }
-  .schedule-actions .btn:last-child {
-    margin-right: 0;
-  }
-}
-
-.btn:focus,
-.custom-control-input:focus ~ .custom-control-label::before {
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
 }

@@ -1,26 +1,27 @@
 {{!-- W2, W4, W5: upcoming recurring schedules --}}
-<div class="row py-5">
-  <div class="col-12 col-md-11 mx-auto recurring-page">
-    {{> message}}
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-      <h1 class="h4 mb-2">Recurring transactions</h1>
-      <div class="mb-2">
-        <a class="btn btn-info btn-sm mr-1" href="/recurring/new?type=expense">Add recurring expense</a>
-        <a class="btn btn-success btn-sm" href="/recurring/new?type=revenue">Add recurring revenue</a>
-      </div>
+<div class="recurring-page mx-auto">
+  {{> message}}
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Recurring</h1>
+      <p class="page-sub">Rent, salary and subscriptions, recorded for you on each due date.</p>
     </div>
-
-    {{!-- Screen readers hear the result of pause, resume and cancel here --}}
-    <div id="recurring-status" class="sr-only" role="status" aria-live="polite"></div>
-    <div id="recurring-alert" class="alert alert-danger d-none" role="alert"></div>
-
-    <p id="recurring-loading" class="text-muted">Loading your schedules…</p>
-
-    <div id="recurring-empty" class="card card-body text-center d-none">
-      <p class="mb-2">You don't have any recurring transactions yet.</p>
-      <p class="mb-0 text-muted">Add one for rent, salary or a subscription and it will be recorded for you on each due date.</p>
+    <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+      <a class="btn btn-spend" href="/recurring/new?type=expense">Add recurring expense</a>
+      <a class="btn btn-earn" href="/recurring/new?type=revenue">Add recurring revenue</a>
     </div>
-
-    <ul id="recurring-list" class="list-unstyled mb-0" aria-label="Recurring schedules"></ul>
   </div>
+
+  {{!-- Screen readers hear the result of pause, resume and cancel here --}}
+  <div id="recurring-status" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="recurring-alert" class="alert alert-danger d-none" role="alert"></div>
+
+  <p id="recurring-loading" class="text-muted">Loading your schedules…</p>
+
+  <div id="recurring-empty" class="panel empty-state d-none">
+    <strong>You don't have any recurring transactions yet.</strong>
+    Add one for rent, salary or a subscription and it will be recorded for you on each due date.
+  </div>
+
+  <ul id="recurring-list" class="list-unstyled mb-0" aria-label="Recurring schedules"></ul>
 </div>

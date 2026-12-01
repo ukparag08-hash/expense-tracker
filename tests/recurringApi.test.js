@@ -1,6 +1,7 @@
 // B2, B4, B5: create, list and edit API, including ownership checks (NFR01)
 jest.mock('../models/recurringSchedule', () => require('./helpers/fakeModels').RecurringSchedule)
 jest.mock('../models/category', () => require('./helpers/fakeModels').Category)
+jest.mock('../models/record', () => require('./helpers/fakeModels').Record)
 
 const express = require('express')
 const request = require('supertest')
@@ -112,12 +113,45 @@ describe('POST /api/recurring-schedules (B2)', () => {
     expect(res.body.errors.endDate).toBe('End date must be on or after the start date.')
   })
 
-  test('rejects a schedule whose dates are all in the past', async () => {
+  test('a schedule that starts today creates this month\'s entry straight away', async () => {
     const res = await request(appFor(userA))
       .post('/api/recurring-schedules')
-      .send({ ...validRent(), startDate: '2026-01-01', endDate: '2026-06-01' })
+      .send({ ...validRent(), description: 'Mobile bill', amount: 15, startDate: '2026-11-29' })
+    expect(res.status).toBe(201)
+    expect(res.body.schedule.nextRunDate).toBe('2026-12-29')
+    expect(fakes.records).toHaveLength(1)
+    expect(fakes.records[0]).toMatchObject({ name: 'Mobile bill', amount: 15, type: 'expense' })
+    expect(fakes.records[0].date.toISOString()).toBe('2026-11-29T00:00:00.000Z')
+    expect(String(fakes.records[0].userId)).toBe(String(userA._id))
+  })
+
+  test('a start date earlier this month back-fills the entries up to today', async () => {
+    await request(appFor(userA))
+      .post('/api/recurring-schedules')
+      .send({ ...validRent(), frequency: 'weekly', startDate: '2026-11-08' })
+    expect(fakes.records.map(r => r.date.toISOString().slice(0, 10))).toEqual(['2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29'])
+  })
+
+  test('a future start date creates nothing yet', async () => {
+    await request(appFor(userA)).post('/api/recurring-schedules').send({ ...validRent(), startDate: '2026-12-01' })
+    expect(fakes.records).toHaveLength(0)
+  })
+
+  test('a schedule entirely in the past creates its entries and is completed', async () => {
+    const res = await request(appFor(userA))
+      .post('/api/recurring-schedules')
+      .send({ ...validRent(), startDate: '2026-01-31', endDate: '2026-03-31' })
+    expect(res.status).toBe(201)
+    expect(res.body.schedule).toMatchObject({ status: 'completed', nextRunDate: null })
+    expect(fakes.records).toHaveLength(3)
+  })
+
+  test('rejects a start date more than a year ago', async () => {
+    const res = await request(appFor(userA))
+      .post('/api/recurring-schedules')
+      .send({ ...validRent(), startDate: '2025-11-27' })
     expect(res.status).toBe(400)
-    expect(res.body.errors.endDate).toMatch(/no dates left/)
+    expect(res.body.errors.startDate).toBe('Start date can be at most one year in the past.')
   })
 
   test('rejects an unknown category or one for the other type', async () => {
@@ -248,6 +282,8 @@ describe('PATCH /api/recurring-schedules/:id/status (B6)', () => {
     let res = await patch(userA, 'pause')
     expect(res.status).toBe(200)
     expect(res.body.schedule).toMatchObject({ status: 'paused', nextRunDate: null })
+    // The category name is kept, so the list card still shows it
+    expect(res.body.schedule.category).toEqual({ id: String(rent._id), name: 'Home', icon: 'fas fa-home' })
 
     // Paused over the end of the month: Nov 30 is skipped once it has passed
     jest.setSystemTime(new Date('2026-12-05T10:00:00Z'))
